@@ -14,7 +14,6 @@
   "進行中": "Ongoing",
   "完了": "Complete",
   "これから": "Upcoming",
-
   "2026〜 ｜ with 自然農法無の会 ｜ 昭和村": "2026– ｜ with Munokai Natural Farm ｜ Showa Village",
   "新しい生産拠点の起ち上げ": "Launching a new production base",
   "水源の郷に、新たな自然農法の農場を一から立ち上げる。稲作・大豆・畑作の拠点として整えていきます。": "Starting a new natural farm from scratch in a village at the headwaters. We are developing it as a base for rice, soybeans, and vegetables.",
@@ -44,13 +43,11 @@
   "催し ｜ with 自然農法無の会 ｜ 年1回・秋": "Event ｜ with Munokai Natural Farm ｜ once a year, in autumn",
   "収穫祭": "Harvest festival",
   "その年の実りを、関わってくださった皆さんと分かち合う日。パートナーの方は宿泊での参加も。": "A day to share the year's harvest with everyone who took part. Partners are welcome to stay overnight.",
-
   "2023〜2024年 ｜ with 全国の資金パートナーさん": "2023–2024 ｜ with funding partners across Japan",
   "初年度に総額1.6億円を調達": "Raised ¥160 million in the first year",
   "事業構想を400名超に直接プレゼンし、一年で民間パートナーさんが37組生まれました。": "We presented the business vision directly to more than 400 people, and within a year 37 private partners had joined.",
   "2024年 ｜ 会津美里町 ｜ with （株）志木": "2024 ｜ Aizumisato ｜ with Shiki Co., Ltd.",
   "拠点「理空」の再生": "Restoring our base, Rikū",
-  "解体寸前だった築250年超の古民家を、会津の職人と2年越しで再生。SHINDOの起点となった場所です。": "A 250-year-old house on the verge of demolition, restored over two years with Aizu craftsmen. This is where SHINDO began.",
   "2025年 ｜ with 自然農法無の会 ｜ 会津美里町": "2025 ｜ with Munokai Natural Farm ｜ Aizumisato",
   "大豆の不耕起・無除草栽培に成功": "Succeeded in no-till, no-weeding soybean cultivation",
   "人力播種機で約7アールを2時間で播種。一度も除草せず、県の慣行平均を上回る収量を達成。": "Sowed about 700 m² in two hours with a hand-pushed seeder. Without weeding once, the yield exceeded the prefectural conventional average.",
@@ -86,7 +83,6 @@
   "with Healing Connections ｜ 会津美里町": "with Healing Connections ｜ Aizumisato",
   "Coherence Circle in 会津": "Coherence Circle in Aizu",
   "多様な背景をもつ人が円座に集い、対話と身体感覚から「和」を生み出す4日間のプログラム。": "A four-day program in which people from diverse backgrounds sit in a circle and create harmony through dialogue and bodily awareness.",
-
   "2027年に向けて ｜ with 自然農法無の会": "Toward 2027 ｜ with Munokai Natural Farm",
   "稲作の面積拡大と、家族の受け入れ": "Expanding rice acreage and welcoming families",
   "作付を広げ、迎え入れる家族を増やす。空き家の再生を2軒目、3軒目へ。": "Plant more land and welcome more families. Move on to restoring a second and third empty house.",
@@ -111,5 +107,6 @@
   "安全性・再現性・法的適合性を確かめる、慎重な第一歩の段階です。": "A careful first step: confirming safety, reproducibility, and legal compliance.",
   "SHINDOに参画・支援する": "Take part in or support SHINDO",
   "パートナー契約": "Partner agreement",
-  "現場に入る": "Join us in the field"
+  "現場に入る": "Join us in the field",
+  "解体寸前だった築250年超の古民家を、会津の職人とともに、構想段階から2年を経て再生。SHINDOの起点となった場所です。": "A 250-year-old house on the verge of demolition, restored with Aizu craftsmen two years after the idea first took shape. This is where SHINDO began."
 }
