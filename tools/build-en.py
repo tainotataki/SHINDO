@@ -76,7 +76,8 @@ def rewrite_paths(tag, page):
     return tag
 
 def translate_script(src, dic):
-    for ja, en in dic.items():
+    # 長い見出し語から置き換える。短い語が長い文の一部を先に書き換えないように
+    for ja, en in sorted(dic.items(), key=lambda kv: -len(kv[0])):
         if en and ja in src:
             src = src.replace(ja, en)
     return src

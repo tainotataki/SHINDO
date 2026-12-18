@@ -8,6 +8,9 @@ const crypto = require('crypto');
 
 const TO = 'official@zen-bu.co';
 
+// これより早く送信されたものは、人が入力したものではないとみなす
+const MIN_FILL_MS = 4000;
+
 const ESCAPE = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ESCAPE[c]);
 
@@ -32,11 +35,23 @@ module.exports = async (req, res) => {
   const intro   = get('intro');
   const subject = get('subject');
   const message = get('message');
+  const category = get('category');
 
   // ボットよけ。人には見えない項目が埋まっていたら、成功を装って捨てる
   if (get('website')) return res.status(200).json({ ok: true });
 
+  // 自動送信よけ。ページを開いてから送信までの時間（ブラウザ側で測った値）が
+  // 無い、または人が書けないほど短いときも、成功を装って捨てる
+  const elapsed = Number(get('elapsed'));
+  if (!Number.isFinite(elapsed) || elapsed < MIN_FILL_MS) return res.status(200).json({ ok: true });
+
+  // 営業・広告のご案内は受け付けない（フォームでも止めているが、直接送られた場合に備える）
+  if (category === 'sales') {
+    return res.status(422).json({ ok: false, error: 'sales_declined' });
+  }
+
   const missing = [];
+  if (!category) missing.push('category');
   if (!name) missing.push('name');
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) missing.push('email');
   if (!subject) missing.push('subject');
@@ -58,6 +73,7 @@ module.exports = async (req, res) => {
     '<table style="border-collapse:collapse;font-size:14px">' +
     row('お名前', name) +
     row('メールアドレス', email) +
+    row('種別', category) +
     row('件名', subject) +
     '</table>' +
     (intro
@@ -78,6 +94,7 @@ module.exports = async (req, res) => {
     'SHINDO サイトのお問い合わせフォームから送信がありました。\n\n' +
     'お名前: ' + name + '\n' +
     'メールアドレス: ' + email + '\n' +
+    '種別: ' + category + '\n' +
     '件名: ' + subject + '\n\n' +
     '簡単な自己紹介:\n' + (intro || '—') + '\n\n' +
     'お問い合わせ内容:\n' + message + '\n';
@@ -85,7 +102,7 @@ module.exports = async (req, res) => {
   // 連打やリトライで同じ内容が二重に届かないようにする
   const idempotencyKey = crypto
     .createHash('sha256')
-    .update([name, email, intro, subject, message].join(' '))
+    .update([name, email, category, intro, subject, message].join(' '))
     .digest('hex')
     .slice(0, 40);
 
@@ -102,7 +119,7 @@ module.exports = async (req, res) => {
         from: 'SHINDO お問い合わせ <noreply@' + domain + '>',
         to: [TO],
         reply_to: email,
-        subject: '【SHINDO お問い合わせ】' + subject + '／' + name + ' 様',
+        subject: '【SHINDO お問い合わせ｜' + category + '】' + subject + '／' + name + ' 様',
         html,
         text,
       }),

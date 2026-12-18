@@ -13,6 +13,9 @@
 body{margin:0;background:#F6EEB6;color:#1A1A16;font-family:"Zen Kaku Gothic New",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 a{color:#4A1520;text-decoration:none}
 a:hover{color:#93293C}
+body.redesign .entry-form select{-webkit-appearance:none !important;appearance:none !important;border:0 !important;border-bottom:2px solid rgba(8,8,47,.45) !important;border-radius:0 !important;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2308082F' stroke-width='1.4'/%3E%3C/svg%3E") no-repeat right 4px center !important;padding:12px 30px 12px 0 !important;line-height:32px !important;height:auto !important;font-size:16px !important;color:inherit !important;cursor:pointer}
+body.redesign .entry-form select:invalid{color:rgba(8,8,47,.5) !important}
+body.redesign .entry-form select option{color:#08082F}
 </style>
 <link rel="stylesheet" href="responsive.css">
 <link rel="stylesheet" href="design.css?v=29">
@@ -45,6 +48,7 @@ a:hover{color:#93293C}
   <h1 style="font-family:'Zen Old Mincho',serif;font-weight:500;color:#4A1520;font-size:40px;line-height:1.55;letter-spacing:.04em;margin:0 0 28px">お問い合わせ</h1>
   <div style="width:64px;height:1px;background:#B9A65A;margin-bottom:28px"></div>
   <p style="font-size:16px;line-height:2.15;letter-spacing:.05em;color:#26261F;max-width:38em;margin:0;text-wrap:pretty">取材・視察のご相談、協業のお声がけ、活動についてのご質問など、お気軽にお送りください。担当者が内容を確認のうえ、追ってご返信します。</p>
+  <p style="font-size:14px;line-height:2;letter-spacing:.04em;color:#6A6A5D;max-width:44em;margin:14px 0 0;text-wrap:pretty">※営業・広告・サービスのご案内は、このフォームでは受け付けておりません。</p>
 </div>
 
 <div style="border-top:1px solid #D9C97E;background:#F6EEB6">
@@ -68,6 +72,18 @@ a:hover{color:#93293C}
       </label>
 
       <label class="ef-field">
+        <span class="ef-label">お問い合わせの種別<i class="ef-req">必須</i></span>
+        <select name="category" required>
+          <option value="">選択してください</option>
+          <option>取材・視察のご相談</option>
+          <option>協業・資金パートナーのご相談</option>
+          <option>活動についてのご質問</option>
+          <option>その他</option>
+          <option value="sales">営業・広告・サービスのご案内</option>
+        </select>
+      </label>
+
+      <label class="ef-field">
         <span class="ef-label">件名<i class="ef-req">必須</i></span>
         <input type="text" name="subject" required autocomplete="off" placeholder="例：取材のご相談">
       </label>
@@ -78,6 +94,7 @@ a:hover{color:#93293C}
       </label>
 
       <input type="text" name="website" class="ef-trap" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <input type="hidden" name="elapsed" value="">
 
       <div class="ef-submit">
         <button type="submit">送信する</button>
@@ -122,6 +139,10 @@ a:hover{color:#93293C}
   var button = form.querySelector('button[type="submit"]');
   var fields = [].slice.call(form.querySelectorAll('input[required], textarea[required], select[required]'));
   status.id = 'entry-form-status';
+  var openedAt = Date.now();
+  var category = form.querySelector('select[name="category"]');
+  var SALES_MSG = '営業・広告・サービスのご案内は、このフォームでは受け付けておりません。';
+  var isSales = function () { return category && category.value === 'sales'; };
 
   function say(kind, html) {
     status.className = 'ef-status' + (kind ? ' is-' + kind : '');
@@ -139,6 +160,11 @@ a:hover{color:#93293C}
     }
   }
 
+  if (category) category.addEventListener('change', function () {
+    if (isSales()) { button.disabled = true; say('error', SALES_MSG); }
+    else { button.disabled = false; if (status.textContent === SALES_MSG) say('', ''); }
+  });
+
   fields.forEach(function (field) {
     field.addEventListener('input', function () { if (field.checkValidity()) markInvalid(field, false); });
     field.addEventListener('change', function () { if (field.checkValidity()) markInvalid(field, false); });
@@ -147,6 +173,8 @@ a:hover{color:#93293C}
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     form.classList.add('ef-tried');
+
+    if (isSales()) { say('error', SALES_MSG); return; }
 
     if (!form.checkValidity()) {
       say('error', '未入力の項目があります。ご確認ください。');
@@ -159,6 +187,7 @@ a:hover{color:#93293C}
     fields.forEach(function (field) { markInvalid(field, false); });
     var data = {};
     new FormData(form).forEach(function (v, k) { data[k] = v; });
+    data.elapsed = String(Date.now() - openedAt);
 
     button.disabled = true;
     say('', '送信しています…');
@@ -169,9 +198,10 @@ a:hover{color:#93293C}
       body: JSON.stringify(data)
     }).then(function (r) {
       return r.json().catch(function () { return {}; })
-              .then(function (j) { return { ok: r.ok && j.ok === true }; });
+              .then(function (j) { return { ok: r.ok && j.ok === true, error: j.error }; });
     }).then(function (res) {
       button.disabled = false;
+      if (res.error === 'sales_declined') { say('error', SALES_MSG); return; }
       if (!res.ok) throw new Error('failed');
       form.reset();
       form.classList.remove('ef-tried');
